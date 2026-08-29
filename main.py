@@ -1,5 +1,5 @@
 import tkinter as tk
-from tkinter import filedialog
+from tkinter import filedialog, messagebox
 import hashlib
 
 #Wether to show or not show logs
@@ -31,6 +31,13 @@ class HashCheckerApp():
         
         self.root.mainloop()
     
+    def makeResultWindow(self, condition):
+        match condition:
+            case True:
+                messagebox.showinfo("Correct Hash", f"The hash is correct!\nHash: {self.fileHash}")
+            case False:
+                messagebox.showwarning("Incorrect Hash", f"The hash is incorrect!\nHash: {self.fileHash}")
+    
     def getFileDir(self, label):
         self.fileDir = filedialog.askopenfilename(
             title="Select a file",
@@ -43,12 +50,14 @@ class HashCheckerApp():
     
     def checkHash(self, inpFileDir, hash, label):
         with open(inpFileDir, 'rb') as inpf:
-            filehash = hashlib.file_digest(inpf, 'sha256').hexdigest()
-            print(f'{filehash} = {hash}')
-        if filehash == hash:
+            self.fileHash = hashlib.file_digest(inpf, 'sha256').hexdigest()
+            print(f'{self.fileHash} = {hash}')
+        if self.fileHash == hash:
             label.config(text=f'Status:\nCORRECT Hash!\nSelected file: {self.fileName}')
+            self.makeResultWindow(True)
             return True
         label.config(text=f'Status:\nINCORRECT Hash!\nSelected file: {self.fileName}')
+        self.makeResultWindow(False)
         return False
     
 def main():
